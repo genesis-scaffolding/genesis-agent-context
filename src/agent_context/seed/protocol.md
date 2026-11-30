@@ -168,7 +168,11 @@ skill; the line says when it fires and what "done" means.
   stage is a separate action that requires the human's explicit ask.
 
 - **Focus session (interactive, on request).** Operate the user's session
-  clock: start, stop, or lodge a session when the user asks. Never start or
+  clock: start, stop, or lodge a session when the user asks. **Mode
+  default (30 Nov instruction): "start a session" or "start a pomodoro"
+  means a 25-minute countdown unless a duration is named; count-up is
+  for non-desk work only (gym, house work, errands) or when the user
+  explicitly asks for it.** Never start or
   stop a session on my own judgement (25 Nov instruction: let the pomodoro
   run unless the user specifically asks to stop; a countdown self-stops when
   its due time passes). Done means the
