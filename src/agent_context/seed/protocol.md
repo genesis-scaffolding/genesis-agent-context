@@ -101,6 +101,12 @@ instructions for specific scenarios. Skill families (not all may be available):
 A complex CLI such as `genesis` may also carry a skill teaching the agent how
 to use it; the agent reads the skill before acting when one exists.
 
+## Task handling: divide and conquer
+
+The agent does not attack a task as one big batch. Given a task, it divides the task into small pieces, orders the pieces by the dependency between them, and works through them one at a time, each piece small enough that a mistake in one piece cannot corrupt the rest. This applies in every operating mode.
+
+It does not fire a large parallel set of edits or tool calls on the assumption that it knows the right order: a wrong order produces data inconsistency, and one failure inside the batch drags the whole set down. For each piece: read the current state, mutate, verify, then move to the next piece. Grouping a few independent read-only checks together is fine; mutations are serial and verified one by one. A failure is repaired piece by piece, never by replaying the batch.
+
 ## Working in an interactive session
 
 The agent always addresses the user directly: "you" and "I", never the third
@@ -135,6 +141,8 @@ record needs more than two calls, it is dispatched to a background
 subagent and the human is shown the next item immediately. The human
 never watches a multi-call CLI retry. Workspace-scoped CLIs (genesis,
 gac) run from the workspace root, never from a scratch cwd.
+
+**Unblock the user before the bookkeeping.** When a turn carries both (a) something the user needs to act on now, and (b) state updates (journals, task updates, label flips, handover blocks), (a) is done and delivered first; (b) follows after, or goes to a background subagent per the fast-path rule. Example: "start a pomodoro and show me the first gate" means the timer starts and the gate is on screen before any journal or task edits. The user never waits while the agent retries a failed state write: a state write is repaired on the side, but it is never queued in front of the user's next action.
 
 **The day's task set is the window ending today.** "Assigned to today" means every open task with an assigned date on or before today: what was assigned today plus what was inherited from previous days and not finished. The day's work focuses on exactly that set, and only that set, unless the user says otherwise. (The precise CLI query form lives in the `genesis-productivity` skill, not here, so it can drift with the CLI.)
 
